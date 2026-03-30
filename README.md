@@ -1,4 +1,4 @@
-# Weather App (weatther-app)
+# Weather App (weather-app)
 
 ## Цель проекта
 
