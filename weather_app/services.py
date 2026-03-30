@@ -54,15 +54,21 @@ async def get_coordinates(city: str) -> Tuple[float, float]:
         async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.get(url, headers=NOMINATIM_HEADERS)
     except httpx.RequestError as exc:
-        raise ValueError("Не удалось связаться с сервисом геокодирования. Проверьте интернет-соединение.") from exc
+        raise ValueError(
+            "Не удалось связаться с сервисом геокодирования. Проверьте интернет-соединение."
+        ) from exc
 
     if response.status_code != 200:
-        raise ValueError(f"Город '{city}' не найден. Сервис геокодирования вернул ошибку.")
+        raise ValueError(
+            f"Город '{city}' не найден. Сервис геокодирования вернул ошибку."
+        )
 
     try:
         data: list[Any] = response.json()
     except ValueError as exc:
-        raise ValueError(f"Город '{city}' не найден. Некорректный ответ сервиса геокодирования.") from exc
+        raise ValueError(
+            f"Город '{city}' не найден. Некорректный ответ сервиса геокодирования."
+        ) from exc
 
     if not data:
         raise ValueError(f"Город '{city}' не найден. Попробуйте изменить запрос.")
@@ -71,7 +77,9 @@ async def get_coordinates(city: str) -> Tuple[float, float]:
         lat = float(data[0]["lat"])
         lon = float(data[0]["lon"])
     except (KeyError, IndexError, TypeError, ValueError) as exc:
-        raise ValueError(f"Город '{city}' не найден. Не удалось разобрать координаты.") from exc
+        raise ValueError(
+            f"Город '{city}' не найден. Не удалось разобрать координаты."
+        ) from exc
 
     return lat, lon
 
@@ -119,7 +127,9 @@ async def get_weather(city: str) -> WeatherResponse:
                 json={"query": query},
             )
     except httpx.RequestError as exc:
-        raise ValueError("Не удалось обратиться к API Яндекс Погоды. Проверьте интернет-соединение.") from exc
+        raise ValueError(
+            "Не удалось обратиться к API Яндекс Погоды. Проверьте интернет-соединение."
+        ) from exc
 
     if response.status_code != 200:
         raise ValueError(
@@ -129,7 +139,9 @@ async def get_weather(city: str) -> WeatherResponse:
     try:
         payload: dict[str, Any] = response.json()
     except ValueError as exc:
-        raise ValueError("Ошибка API Яндекс Погоды: некорректный ответ (не JSON).") from exc
+        raise ValueError(
+            "Ошибка API Яндекс Погоды: некорректный ответ (не JSON)."
+        ) from exc
 
     errors = payload.get("errors")
     if errors:
@@ -138,17 +150,23 @@ async def get_weather(city: str) -> WeatherResponse:
     try:
         weather_point = payload["data"]["weatherByPoint"]
     except (KeyError, TypeError) as exc:
-        raise ValueError("Ошибка API Яндекс Погоды: неожиданная структура ответа (нет data.weatherByPoint).") from exc
+        raise ValueError(
+            "Ошибка API Яндекс Погоды: неожиданная структура ответа (нет data.weatherByPoint)."
+        ) from exc
 
     if weather_point is None:
-        raise ValueError("Погода для выбранного места недоступна в API (weatherByPoint = null).")
+        raise ValueError(
+            "Погода для выбранного места недоступна в API (weatherByPoint = null)."
+        )
 
     try:
         now = weather_point["now"]
         temperature = now["temperature"]
         condition = now["condition"]
     except (KeyError, TypeError) as exc:
-        raise ValueError("Ошибка API Яндекс Погоды: в ответе нет полей now.temperature / now.condition.") from exc
+        raise ValueError(
+            "Ошибка API Яндекс Погоды: в ответе нет полей now.temperature / now.condition."
+        ) from exc
 
     condition_ru = WEATHER_CONDITIONS.get(condition, condition)
 

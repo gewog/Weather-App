@@ -47,7 +47,9 @@ async def cli_weather(city: str) -> bool:
     """
     try:
         weather_data = await get_weather(city)
-        print(f"Погода в {weather_data.city}: {weather_data.temperature}°C, {weather_data.description}")
+        print(
+            f"Погода в {weather_data.city}: {weather_data.temperature}°C, {weather_data.description}"
+        )
         return True
     except ValidationError:
         print(
@@ -68,15 +70,26 @@ def main() -> None:
     try:
         if len(sys.argv) == 2:
             if sys.argv[1] == "serve":
-                reload_flag = os.environ.get("UVICORN_RELOAD", "true").lower() in ("1", "true", "yes")
-                uvicorn.run("weather:app", host="0.0.0.0", port=8000, reload=reload_flag)
+                reload_flag = os.environ.get("UVICORN_RELOAD", "true").lower() in (
+                    "1",
+                    "true",
+                    "yes",
+                )
+                uvicorn.run(
+                    "weather:app", host="0.0.0.0", port=8000, reload=reload_flag
+                )
             else:
                 city = sys.argv[1]
                 while True:
                     success = asyncio.run(cli_weather(city))
                     if success:
                         break
-                    if input("\nХотите попробовать другой город? (y/n): ").strip().lower() != "y":
+                    if (
+                        input("\nХотите попробовать другой город? (y/n): ")
+                        .strip()
+                        .lower()
+                        != "y"
+                    ):
                         break
                     city = input("Введите название города: ").strip()
         else:
